@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Home Connect (Custom)",
+        "description": "Elige cómo autenticarte con Home Connect.",
+        "menu_options": {
+          "pkce": "Inicio de sesión OAuth2 (Navegador)",
+          "token": "Refresh Token existente"
+        }
+      },
+      "pkce": {
+        "title": "Región de Home Connect",
+        "data": {
+          "region": "Región"
+        }
+      },
+      "pkce_code": {
+        "title": "Completar inicio de sesión OAuth2",
+        "description": "Abre esta URL en tu navegador y pega la URL de redirección hcauth:// o el código de autorización:\n\n{auth_url}",
+        "data": {
+          "code_or_url": "URL de redirección o código"
+        }
+      },
+      "token": {
+        "title": "Refresh Token de Home Connect",
+        "data": {
+          "region": "Región",
+          "refresh_token": "Refresh Token"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Autenticación inválida o código/token caducado",
+      "cannot_connect": "No se puede conectar con la API de Home Connect"
+    },
+    "abort": {
+      "already_configured": "Esta cuenta ya está configurada"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "operation_state": {
+        "name": "Estado de funcionamiento",
+        "state": {
+          "inactive": "Inactivo",
+          "ready": "Listo",
+          "run": "En ejecución",
+          "pause": "En pausa",
+          "actionrequired": "Acción requerida",
+          "finished": "Completado",
+          "error": "Error",
+          "aborting": "Anulando"
+        }
+      },
+      "power_state": {
+        "name": "Estado de encendido",
+        "state": {
+          "off": "Apagado",
+          "on": "Encendido",
+          "standby": "En espera"
+        }
+      },
+      "alarm_clock": { "name": "Avisador" },
+      "active_cooking_time": { "name": "Tiempo cocinando" },
+      "last_session_duration": { "name": "Duración última sesión" },
+      "wifi_rssi": { "name": "Señal Wi-Fi" }
+    },
+    "binary_sensor": {
+      "active": { "name": "Activa" },
+      "connected": { "name": "Conectada" },
+      "wipe_protection": { "name": "Bloqueo de limpieza" },
+      "local_control": { "name": "Control local" }
+    },
+    "switch": {
+      "power": { "name": "Encendido" },
+      "child_lock": { "name": "Bloqueo infantil" }
+    },
+    "number": {
+      "signal_volume": { "name": "Volumen de avisos" }
+    },
+    "button": {
+      "stop_program": { "name": "Parar programa" }
+    }
+  }
+}

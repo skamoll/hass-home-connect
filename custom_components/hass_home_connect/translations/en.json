@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Home Connect (Custom)",
+        "description": "Choose how to authenticate with Home Connect.",
+        "menu_options": {
+          "pkce": "OAuth2 Login (Browser)",
+          "token": "Existing Refresh Token"
+        }
+      },
+      "pkce": {
+        "title": "Home Connect Region",
+        "data": {
+          "region": "Region"
+        }
+      },
+      "pkce_code": {
+        "title": "Complete OAuth2 Login",
+        "description": "Open this URL in your browser and paste the resulting hcauth:// redirect URL or authorization code:\n\n{auth_url}",
+        "data": {
+          "code_or_url": "Redirect URL or Code"
+        }
+      },
+      "token": {
+        "title": "Home Connect Refresh Token",
+        "data": {
+          "region": "Region",
+          "refresh_token": "Refresh Token"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid authentication or expired code/token",
+      "cannot_connect": "Unable to connect to Home Connect API"
+    },
+    "abort": {
+      "already_configured": "Account is already configured"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "operation_state": {
+        "name": "Operation state",
+        "state": {
+          "inactive": "Inactive",
+          "ready": "Ready",
+          "run": "Running",
+          "pause": "Paused",
+          "actionrequired": "Action required",
+          "finished": "Finished",
+          "error": "Error",
+          "aborting": "Aborting"
+        }
+      },
+      "power_state": {
+        "name": "Power state",
+        "state": {
+          "off": "Off",
+          "on": "On",
+          "standby": "Standby"
+        }
+      },
+      "alarm_clock": { "name": "Alarm clock" },
+      "active_cooking_time": { "name": "Active cooking time" },
+      "last_session_duration": { "name": "Last session duration" },
+      "wifi_rssi": { "name": "Wi-Fi signal" }
+    },
+    "binary_sensor": {
+      "active": { "name": "Active" },
+      "connected": { "name": "Connected" },
+      "wipe_protection": { "name": "Wipe protection" },
+      "local_control": { "name": "Local control" }
+    },
+    "switch": {
+      "power": { "name": "Power" },
+      "child_lock": { "name": "Child lock" }
+    },
+    "number": {
+      "signal_volume": { "name": "Signal volume" }
+    },
+    "button": {
+      "stop_program": { "name": "Stop program" }
+    }
+  }
+}

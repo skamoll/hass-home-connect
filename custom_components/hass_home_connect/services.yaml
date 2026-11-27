@@ -1,0 +1,52 @@
+set_setting:
+  name: Set appliance setting
+  description: Update a writable Home Connect setting.
+  fields:
+    ha_id:
+      name: Appliance ID
+      description: Optional haId (auto-selected when only one appliance exists).
+      selector:
+        text:
+    key:
+      name: Setting key
+      description: Home Connect setting key (e.g. BSH.Common.Setting.ChildLock).
+      required: true
+      selector:
+        text:
+    value:
+      name: Value
+      description: New setting value.
+      required: true
+      selector:
+        text:
+
+stop_program:
+  name: Stop active program
+  description: Stop the currently active program on the appliance.
+  fields:
+    ha_id:
+      name: Appliance ID
+      description: Optional haId (auto-selected when only one appliance exists).
+      selector:
+        text:
+
+start_program:
+  name: Start program
+  description: Start a Home Connect program with optional options array.
+  fields:
+    ha_id:
+      name: Appliance ID
+      description: Optional haId (auto-selected when only one appliance exists).
+      selector:
+        text:
+    program_key:
+      name: Program key
+      description: Program key (e.g. Cooking.Hob.Program.PowerLevelMode).
+      required: true
+      selector:
+        text:
+    options:
+      name: Options
+      description: Optional list of {key, value} option objects.
+      selector:
+        object:

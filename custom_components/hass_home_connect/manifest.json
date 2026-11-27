@@ -1,0 +1,13 @@
+{
+  "domain": "hass_home_connect",
+  "name": "Home Connect (Custom)",
+  "codeowners": ["@skamoll"],
+  "config_flow": true,
+  "documentation": "https://github.com/skamoll/hass-home-connect",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/skamoll/hass-home-connect/issues",
+  "requirements": [
+    "py-home-connect @ git+https://github.com/skamoll/py-home-connect.git@main"
+  ],
+  "version": "0.1.0"
+}
