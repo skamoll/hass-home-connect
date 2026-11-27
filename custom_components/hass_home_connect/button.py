@@ -34,6 +34,11 @@ class HomeConnectStopProgramButton(HomeConnectEntity, ButtonEntity):
     def __init__(self, coordinator: HomeConnectCoordinator, ha_id: str) -> None:
         super().__init__(coordinator, ha_id, "stop_program")
 
+    @property
+    def available(self) -> bool:
+        """Stop button is only available while a program or zone is active."""
+        return super().available and self.runtime_state.is_active
+
     async def async_press(self) -> None:
         await self.coordinator.client.stop_program(self._ha_id)
         await self.coordinator.async_request_refresh()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntity
@@ -50,6 +51,9 @@ class HomeConnectPowerSwitch(HomeConnectEntity, SwitchEntity):
             "BSH.Common.Setting.PowerState",
             "BSH.Common.EnumType.PowerState.On",
         )
+        self.runtime_state.snapshot.power_state = "BSH.Common.EnumType.PowerState.On"
+        self.async_write_ha_state()
+        await asyncio.sleep(1.5)
         await self.coordinator.async_request_refresh()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
@@ -58,6 +62,9 @@ class HomeConnectPowerSwitch(HomeConnectEntity, SwitchEntity):
             "BSH.Common.Setting.PowerState",
             "BSH.Common.EnumType.PowerState.Off",
         )
+        self.runtime_state.snapshot.power_state = "BSH.Common.EnumType.PowerState.Off"
+        self.async_write_ha_state()
+        await asyncio.sleep(1.5)
         await self.coordinator.async_request_refresh()
 
 
@@ -75,8 +82,14 @@ class HomeConnectChildLockSwitch(HomeConnectEntity, SwitchEntity):
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         await self.coordinator.client.set_setting(self._ha_id, "BSH.Common.Setting.ChildLock", True)
+        self.runtime_state.snapshot.child_lock = True
+        self.async_write_ha_state()
+        await asyncio.sleep(1.5)
         await self.coordinator.async_request_refresh()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         await self.coordinator.client.set_setting(self._ha_id, "BSH.Common.Setting.ChildLock", False)
+        self.runtime_state.snapshot.child_lock = False
+        self.async_write_ha_state()
+        await asyncio.sleep(1.5)
         await self.coordinator.async_request_refresh()
