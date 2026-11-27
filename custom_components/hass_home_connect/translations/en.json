@@ -81,6 +81,9 @@
     },
     "button": {
       "stop_program": { "name": "Stop program" }
+    },
+    "image": {
+      "appliance_image": { "name": "Appliance image" }
     }
   }
 }

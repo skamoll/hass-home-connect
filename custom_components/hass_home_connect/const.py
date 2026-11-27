@@ -11,6 +11,7 @@ PLATFORMS: list[Platform] = [
     Platform.SWITCH,
     Platform.NUMBER,
     Platform.BUTTON,
+    Platform.IMAGE,
 ]
 
 CONF_REGION = "region"

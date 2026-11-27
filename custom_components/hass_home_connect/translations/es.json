@@ -81,6 +81,9 @@
     },
     "button": {
       "stop_program": { "name": "Parar programa" }
+    },
+    "image": {
+      "appliance_image": { "name": "Imagen del electrodoméstico" }
     }
   }
 }

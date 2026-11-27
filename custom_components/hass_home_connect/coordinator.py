@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import asdict, dataclass
 from datetime import timedelta
 
@@ -38,6 +39,10 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+_PRODUCT_SHOT_RE = re.compile(
+    r"https://media3\.bsh-group\.com/Product_Shots/[^\"'\s>\\]+_STP_def\.(?:webp|jpg|png)"
+)
+
 
 @dataclass(slots=True)
 class ApplianceRuntimeState:
@@ -48,6 +53,7 @@ class ApplianceRuntimeState:
     is_active: bool
     elapsed_seconds: float
     last_completed_session: HobSession | None
+    image_url: str | None = None
 
 
 class HomeConnectCoordinator(DataUpdateCoordinator[dict[str, ApplianceRuntimeState]]):
@@ -75,6 +81,33 @@ class HomeConnectCoordinator(DataUpdateCoordinator[dict[str, ApplianceRuntimeSta
             }
         )
         self._trackers: dict[str, HobSessionTracker] = {}
+        self._image_urls: dict[str, str | None] = {}
+
+    async def _async_resolve_image_url(self, app: HomeAppliance) -> str | None:
+        if app.ha_id in self._image_urls:
+            return self._image_urls[app.ha_id]
+
+        resolved: str | None = None
+        brand = (app.brand or "").strip().lower()
+        vib = (app.vib or "").strip()
+        if vib and brand == "bosch":
+            try:
+                http = get_async_client(self.hass)
+                resp = await http.get(
+                    f"https://www.bosch-home.es/es/product/{vib}",
+                    follow_redirects=True,
+                    timeout=10.0,
+                    headers={"User-Agent": "Mozilla/5.0"},
+                )
+                if resp.status_code == 200:
+                    hits = _PRODUCT_SHOT_RE.findall(resp.text)
+                    preferred = [u for u in hits if "/500x/" in u or "/600x337/" in u or "/400x/" in u]
+                    resolved = preferred[0] if preferred else (hits[0] if hits else None)
+            except Exception:  # noqa: BLE001
+                _LOGGER.debug("Could not resolve product image for %s (%s)", app.ha_id, vib)
+
+        self._image_urls[app.ha_id] = resolved
+        return resolved
 
     def _persist_session_if_changed(self) -> None:
         sess = self.client.export_session()
@@ -136,12 +169,14 @@ class HomeConnectCoordinator(DataUpdateCoordinator[dict[str, ApplianceRuntimeSta
                 except (HomeConnectAPIError, httpx.HTTPError) as err:
                     _LOGGER.debug("Status fetch failed for %s: %s", app.ha_id, err)
 
+            image_url = await self._async_resolve_image_url(app)
             states[app.ha_id] = ApplianceRuntimeState(
                 appliance=app,
                 snapshot=snapshot,
                 is_active=active,
                 elapsed_seconds=elapsed,
                 last_completed_session=last_done,
+                image_url=image_url,
             )
 
         self._persist_session_if_changed()
