@@ -27,3 +27,9 @@ def test_manifest_and_translations_parity():
 def test_all_python_files_compile():
     for py_file in COMP.glob("*.py"):
         py_compile.compile(str(py_file), doraise=True)
+
+
+def test_brand_assets_exist():
+    brand = COMP / "brand"
+    for name in ("icon.png", "icon@2x.png", "logo.png", "logo@2x.png"):
+        assert (brand / name).is_file(), f"Missing {name}"
