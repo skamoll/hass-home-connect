@@ -10,7 +10,12 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EntityCategory, SIGNAL_STRENGTH_DECIBELS_MILLIWATT, UnitOfTime
+from homeassistant.const import (
+    EntityCategory,
+    SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+    UnitOfTemperature,
+    UnitOfTime,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -43,7 +48,13 @@ async def async_setup_entry(
             ]
         )
         for zone_id in state.snapshot.zones:
-            entities.append(HomeConnectHobZoneSensor(coordinator, ha_id, zone_id))
+            entities.extend(
+                [
+                    HomeConnectHobZoneSensor(coordinator, ha_id, zone_id),
+                    HomeConnectHobZoneTemperatureSensor(coordinator, ha_id, zone_id),
+                    HomeConnectHobZoneRemainingSensor(coordinator, ha_id, zone_id),
+                ]
+            )
     async_add_entities(entities)
 
 
@@ -185,3 +196,39 @@ class HomeConnectHobZoneSensor(HomeConnectEntity, SensorEntity):
             "frying_sensor_level": _tail(zone.frying_sensor_level) if zone.frying_sensor_level else None,
             "join_zone": zone.join_zone,
         }
+
+
+class HomeConnectHobZoneTemperatureSensor(HomeConnectEntity, SensorEntity):
+    """Per-zone current temperature sensor for a Home Connect hob."""
+
+    _attr_device_class = SensorDeviceClass.TEMPERATURE
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator: HomeConnectCoordinator, ha_id: str, zone_id: str) -> None:
+        super().__init__(coordinator, ha_id, f"zone_{zone_id}_temperature")
+        self._zone_id = zone_id
+        self._attr_name = f"Zone {zone_id} temperature"
+
+    @property
+    def native_value(self) -> float | None:
+        zone = self.runtime_state.snapshot.zones.get(self._zone_id)
+        return zone.current_temp if zone is not None else None
+
+
+class HomeConnectHobZoneRemainingSensor(HomeConnectEntity, SensorEntity):
+    """Per-zone remaining timer seconds for a Home Connect hob."""
+
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_native_unit_of_measurement = UnitOfTime.SECONDS
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator: HomeConnectCoordinator, ha_id: str, zone_id: str) -> None:
+        super().__init__(coordinator, ha_id, f"zone_{zone_id}_remaining_time")
+        self._zone_id = zone_id
+        self._attr_name = f"Zone {zone_id} remaining time"
+
+    @property
+    def native_value(self) -> int | None:
+        zone = self.runtime_state.snapshot.zones.get(self._zone_id)
+        return zone.remaining_seconds if zone is not None else None

@@ -77,7 +77,33 @@
       "child_lock": { "name": "Bloqueo infantil" }
     },
     "number": {
-      "signal_volume": { "name": "Volumen de avisos" }
+      "signal_volume": { "name": "Volumen de avisos" },
+      "alarm_clock_setting": { "name": "Temporizador avisador" }
+    },
+    "select": {
+      "power_management": {
+        "name": "Límite de potencia",
+        "state": {
+          "off": "Sin limitación",
+          "1000w": "1.000 W",
+          "1500w": "1.500 W",
+          "2000w": "2.000 W",
+          "2500w": "2.500 W",
+          "3000w": "3.000 W",
+          "3500w": "3.500 W",
+          "4000w": "4.000 W",
+          "4500w": "4.500 W",
+          "5000w": "5.000 W",
+          "5500w": "5.500 W",
+          "6000w": "6.000 W",
+          "6500w": "6.500 W",
+          "7000w": "7.000 W",
+          "7500w": "7.500 W",
+          "8000w": "8.000 W",
+          "8500w": "8.500 W",
+          "9000w": "9.000 W"
+        }
+      }
     },
     "button": {
       "stop_program": { "name": "Parar programa" }

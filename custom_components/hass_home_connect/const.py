@@ -10,6 +10,7 @@ PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
     Platform.SWITCH,
     Platform.NUMBER,
+    Platform.SELECT,
     Platform.BUTTON,
     Platform.IMAGE,
 ]
@@ -25,6 +26,7 @@ DEFAULT_STANDBY_INTERVAL = 15
 DEFAULT_ACTIVE_INTERVAL = 5
 
 EVENT_SESSION_COMPLETED = "hass_home_connect_session_completed"
+EVENT_APPLIANCE_EVENT = "hass_home_connect_event"
 
 SERVICE_SET_SETTING = "set_setting"
 SERVICE_STOP_PROGRAM = "stop_program"

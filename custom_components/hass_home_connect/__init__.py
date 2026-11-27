@@ -92,6 +92,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
     await _async_register_services(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    coordinator.async_start_sse()
     return True
 
 
@@ -101,5 +102,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if unload_ok:
         coordinator: HomeConnectCoordinator | None = hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
         if coordinator is not None:
+            await coordinator.async_stop_sse()
             await coordinator.client.aclose()
     return unload_ok

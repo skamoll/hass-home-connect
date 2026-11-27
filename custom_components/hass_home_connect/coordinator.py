@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import logging
 import re
 from dataclasses import asdict, dataclass
@@ -34,6 +36,7 @@ from .const import (
     DEFAULT_REGION,
     DEFAULT_STANDBY_INTERVAL,
     DOMAIN,
+    EVENT_APPLIANCE_EVENT,
     EVENT_SESSION_COMPLETED,
 )
 
@@ -82,6 +85,104 @@ class HomeConnectCoordinator(DataUpdateCoordinator[dict[str, ApplianceRuntimeSta
         )
         self._trackers: dict[str, HobSessionTracker] = {}
         self._image_urls: dict[str, str | None] = {}
+        self._sse_task: asyncio.Task[None] | None = None
+
+    def async_start_sse(self) -> None:
+        """Start background SSE listener for real-time Home Connect updates."""
+        if self._sse_task is None or self._sse_task.done():
+            self._sse_task = self.hass.async_create_background_task(
+                self._sse_loop(),
+                name=f"{DOMAIN}_sse_{self.entry.entry_id}",
+            )
+
+    async def async_stop_sse(self) -> None:
+        """Stop background SSE listener."""
+        if self._sse_task is not None:
+            self._sse_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await self._sse_task
+            self._sse_task = None
+
+    async def _sse_loop(self) -> None:
+        backoff = 5.0
+        while True:
+            try:
+                async for ev in self.client.stream_events():
+                    backoff = 5.0
+                    self._handle_sse_event(ev)
+            except asyncio.CancelledError:
+                raise
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.debug("SSE stream disconnected (%s); reconnecting in %.0fs", err, backoff)
+            await asyncio.sleep(backoff)
+            backoff = min(backoff * 2, 60.0)
+
+    def _handle_sse_event(self, ev: dict[str, object]) -> None:
+        event_name = str(ev.get("event") or "").upper()
+        if event_name == "KEEP-ALIVE":
+            return
+        data = ev.get("data")
+        if not isinstance(data, dict):
+            return
+        ha_id = str(data.get("haId") or ev.get("id") or "")
+        items = data.get("items")
+        if not ha_id or not isinstance(items, list):
+            return
+
+        if event_name == "EVENT":
+            self.hass.bus.async_fire(
+                EVENT_APPLIANCE_EVENT,
+                {"ha_id": ha_id, "items": items},
+            )
+
+        states = self.data
+        if not states or ha_id not in states:
+            return
+        state = states[ha_id]
+
+        if event_name == "CONNECTED":
+            state.appliance.connected = True
+        elif event_name == "DISCONNECTED":
+            state.appliance.connected = False
+
+        raw_status = dict(state.snapshot.raw_status)
+        raw_settings = dict(state.snapshot.raw_settings)
+        changed = False
+        for item in items:
+            if not isinstance(item, dict) or "key" not in item:
+                continue
+            key = str(item["key"])
+            val = item.get("value")
+            if ".Setting." in key:
+                raw_settings[key] = val
+                changed = True
+            elif ".Status." in key:
+                raw_status[key] = val
+                changed = True
+
+        if changed or event_name in ("CONNECTED", "DISCONNECTED"):
+            snapshot = parse_hob_status(raw_status, raw_settings)
+            tracker = self._trackers.setdefault(
+                ha_id,
+                HobSessionTracker(
+                    ha_id,
+                    device_name=state.appliance.name,
+                    standby_interval=float(DEFAULT_STANDBY_INTERVAL),
+                    active_interval=float(DEFAULT_ACTIVE_INTERVAL),
+                ),
+            )
+            active, _, completed = tracker.update(snapshot)
+            if completed is not None:
+                self._fire_session_completed(completed)
+            states[ha_id] = ApplianceRuntimeState(
+                appliance=state.appliance,
+                snapshot=snapshot,
+                is_active=active,
+                elapsed_seconds=tracker.current_elapsed_seconds,
+                last_completed_session=tracker.last_completed_session,
+                image_url=state.image_url,
+            )
+            self.async_set_updated_data(dict(states))
 
     async def _async_resolve_image_url(self, app: HomeAppliance) -> str | None:
         if app.ha_id in self._image_urls:
